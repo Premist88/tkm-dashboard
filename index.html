@@ -5,33 +5,9 @@
 <meta name="theme-color" content="#090d11">
 <title>TKM | HL2DM Match Server</title>
 <style>
-:root{--bg:#080c10;--panel:#11171d;--panel2:#0c1218;--line:#34414b;--gold:#e7b52e;--gold2:#ffd85b;--white:#f3f5f6;--muted:#9ba7af;--green:#39d88b;--purple:#a98bff;--red:#e66c6c}
-*{box-sizing:border-box}html{background:var(--bg);color:var(--white);font:14px/1.35 "Segoe UI",Arial,sans-serif}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 52% 0,#26333c 0,#111820 40%,#080c10 78%)}
-.frame{width:min(1240px,100%);margin:0 auto;padding:16px 22px 20px}
-.top{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #59636b;padding:0 10px}
-.brand{display:flex;align-items:center;gap:16px}.logo{font-size:37px;font-weight:1000;font-style:italic;letter-spacing:-3px;line-height:.9;text-shadow:2px 3px 0 #525b60}.logo small{display:block;font-size:8px;letter-spacing:1.2px;font-style:normal;text-shadow:none;color:#b5bdc2;margin-top:5px}.game-title{border-left:1px solid #65717a;padding-left:16px;color:var(--gold2);font-weight:900;font-size:17px;line-height:1.1}.game-title span{display:block;color:#dce1e4;font-size:13px;margin-top:3px}.server-status{display:flex;align-items:center;gap:10px;color:#e9edf0;font-size:11px;letter-spacing:.7px}.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}.slots{color:var(--gold2);font-weight:900}
-.nav{display:flex;gap:3px;align-items:center;overflow-x:auto;background:#0b1015;border:1px solid #38444d;border-top:0;padding:5px 8px;white-space:nowrap}
-.nav button{background:transparent;border:0;color:#d5dadd;padding:10px 15px;font-size:11px;font-weight:800;letter-spacing:.6px;cursor:pointer;border-bottom:2px solid transparent}
-.nav button:hover,.nav button.active{color:var(--gold2);background:#202a31;border-bottom-color:var(--gold)}
-.hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0 12px}
-.action{height:48px;border-radius:5px;display:flex;align-items:center;justify-content:center;gap:12px;text-decoration:none;font-weight:1000;letter-spacing:1px;font-size:15px}
-.join{color:#16120a;background:linear-gradient(#ffdf69,#d69b16);border:1px solid #ffdc56;box-shadow:0 0 15px #e8b32e35}
-.spectate{color:#f0f2f3;background:linear-gradient(#343b40,#161c21);border:1px solid #737d84}
-.grid-top{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.panel{background:linear-gradient(145deg,#161e25,#0d1319);border:1px solid #48535b;border-radius:4px;box-shadow:inset 0 0 0 1px #ffffff08}
-.panel-head{display:flex;justify-content:space-between;align-items:center;padding:9px 13px;border-bottom:1px solid #313d46;color:#f0f2f3;font-weight:800;font-size:12px}
-.panel-body{padding:12px 14px}
-.profile{display:grid;grid-template-columns:1fr 86px;gap:10px;align-items:center;min-height:130px}
-.welcome{color:var(--gold2);font-weight:900;font-size:15px}.season{color:#aeb8bf;font-size:10px;margin:4px 0 8px}.player{font-size:19px;font-weight:900;color:#fff}.rank{display:inline-block;background:#50359a;color:white;border-radius:3px;padding:3px 7px;font-size:10px;font-weight:900;margin-top:5px}.elo{font-size:32px;color:#ffd83d;font-weight:1000;margin-top:4px}.elo small{font-size:10px;color:#e4e6e7}
-.emblem{width:76px;height:76px;border:2px solid #9d8be7;border-radius:50%;display:grid;place-items:center;color:#c7b9ff;font-size:36px;box-shadow:0 0 22px #9a80ff55;background:radial-gradient(#493d70,#151b23 70%)}
-.player-list{display:grid;gap:5px}.player-row{display:grid;grid-template-columns:1fr auto;align-items:center;padding:5px 7px;background:#0b1117;border:1px solid #28343d;font-size:11px}.pill{font-size:9px;padding:3px 6px;border-radius:3px;background:#5a2424;color:#ffb0a9;font-weight:900}.pill.you{background:#493477;color:#e0d1ff}
-.lower{display:grid;grid-template-columns:1.55fr .8fr;gap:12px;margin-top:12px}
-.rows{display:grid;gap:0}.mode-row{display:grid;grid-template-columns:120px 100px 1fr;gap:10px;padding:7px 0;border-bottom:1px solid #2a353e;font-size:10px;align-items:center}.mode-row:last-child{border:0}.mode-row strong{color:#e6ebee}.mode-row b{color:var(--gold2)}.mode-row span{color:#aeb8bf}
-.info-row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #2a353e;font-size:10px}.info-row:last-child{border:0}.info-row span{color:#aeb8bf}.info-row b{color:#f0f2f3;text-align:right}
-.tab-panel{display:none;margin-top:12px}.tab-panel.active{display:block}.tab-panel .panel{padding:16px;min-height:240px}.tab-panel h2{font-size:16px;color:var(--gold2);margin:0 0 12px;text-transform:uppercase;letter-spacing:1px}.muted{color:#aeb8bf}.data-note{font-size:11px;color:#e2c77c;border:1px solid #6d5728;background:#211b0e;padding:9px 11px;margin-top:12px}
-.footer{display:flex;justify-content:space-between;gap:12px;margin-top:13px;padding:8px 10px;border-top:1px solid #46515a;color:#9ca7ae;font-size:9px;letter-spacing:1px}
-.cmds{display:grid;grid-template-columns:1fr 1fr;gap:7px}.cmd{display:flex;justify-content:space-between;padding:9px;background:#0a1015;border:1px solid #2c3942;font-size:11px}.cmd code{color:var(--gold2);font-weight:800}
-@media(max-width:760px){.frame{padding:8px}.top{height:auto;padding:12px 4px;align-items:flex-start}.server-status{font-size:9px}.logo{font-size:28px}.game-title{font-size:13px}.grid-top,.lower{grid-template-columns:1fr}.hero-actions{gap:7px}.action{font-size:12px}.mode-row{grid-template-columns:95px 75px 1fr}.nav button{padding:9px 10px}.cmds{grid-template-columns:1fr}}
+*{box-sizing:border-box}html,body{margin:0;padding:0;background:#080c10;color:#f3f5f6;font:14px/1.35 Arial,Helvetica,sans-serif}body{background:#111820}.frame{width:100%;max-width:1240px;margin:0 auto;padding:10px 14px 16px}.top{min-height:68px;border-bottom:1px solid #59636b;padding:10px 6px;overflow:hidden}.brand{float:left;overflow:hidden}.logo{float:left;font-size:34px;font-weight:bold;font-style:italic;letter-spacing:-2px;line-height:1;color:#fff;text-shadow:2px 3px 0 #525b60}.logo small{display:block;font-size:8px;letter-spacing:1px;font-style:normal;color:#b5bdc2;margin-top:5px;text-shadow:none}.game-title{float:left;border-left:1px solid #65717a;padding:5px 0 5px 12px;margin-left:14px;color:#ffd85b;font-weight:bold;font-size:16px}.game-title span{display:block;color:#dce1e4;font-size:12px;margin-top:3px}.server-status{float:right;color:#e9edf0;font-size:10px;margin-top:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:8px;background:#39d88b;margin-right:6px}.slots{display:block;color:#ffd85b;font-weight:bold;margin-top:4px}.nav{clear:both;overflow:hidden;background:#0b1015;border:1px solid #38444d;padding:4px}.nav button{background:#151d24;border:0;color:#d5dadd;padding:9px 10px;margin:2px;font-size:10px;font-weight:bold;cursor:pointer}.nav button.active{color:#ffd85b;background:#202a31;border-bottom:2px solid #e7b52e}.hero-actions{overflow:hidden;margin:12px 0}.action{display:block;float:left;width:49%;height:44px;line-height:44px;text-align:center;text-decoration:none;font-weight:bold;letter-spacing:1px;font-size:14px;border-radius:4px;cursor:pointer}.join{color:#16120a;background:#e7b52e;border:1px solid #ffdc56;margin-right:2%}.spectate{color:#f0f2f3;background:#252d33;border:1px solid #737d84}.grid-top{overflow:hidden}.panel{background:#111920;border:1px solid #48535b;margin-bottom:10px}.grid-top>.panel{float:left;width:49%;min-height:180px}.grid-top>.panel:first-child{margin-right:2%}.panel-head{overflow:hidden;padding:9px 12px;border-bottom:1px solid #313d46;color:#f0f2f3;font-weight:bold;font-size:12px}.panel-head .muted{float:right}.panel-body{padding:11px 12px}.profile{overflow:hidden;min-height:125px}.profile>div:first-child{float:left;width:75%}.welcome{color:#ffd85b;font-weight:bold;font-size:14px}.season{color:#aeb8bf;font-size:10px;margin:4px 0 8px}.player{font-size:18px;font-weight:bold;color:#fff}.rank{display:inline-block;background:#50359a;color:#fff;padding:3px 7px;font-size:10px;font-weight:bold;margin-top:5px}.elo{font-size:28px;color:#ffd83d;font-weight:bold;margin-top:4px}.elo small{font-size:10px;color:#e4e6e7}.emblem{float:right;width:65px;height:65px;border:2px solid #9d8be7;border-radius:40px;text-align:center;line-height:61px;color:#c7b9ff;font-size:32px;background:#29243d}.player-list{margin:0;padding:0}.player-row{overflow:hidden;padding:6px 7px;background:#0b1117;border:1px solid #28343d;font-size:10px;margin-bottom:4px}.player-row .pill{float:right}.pill{font-size:9px;padding:3px 6px;background:#5a2424;color:#ffb0a9;font-weight:bold}.pill.you{background:#493477;color:#e0d1ff}.lower{overflow:hidden;margin-top:2px}.lower>.panel:first-child{float:left;width:64%;margin-right:1%}.lower>.panel:last-child{float:right;width:35%}.rows{padding:8px 12px}.mode-row{overflow:hidden;padding:7px 0;border-bottom:1px solid #2a353e;font-size:10px}.mode-row strong{display:block;float:left;width:105px;color:#e6ebee}.mode-row b{display:block;float:left;width:95px;color:#ffd85b}.mode-row span{display:block;overflow:hidden;color:#aeb8bf}.info-row{overflow:hidden;padding:6px 0;border-bottom:1px solid #2a353e;font-size:10px}.info-row span{float:left;color:#aeb8bf}.info-row b{float:right;color:#f0f2f3;text-align:right}.tab-panel{display:none;margin-top:10px}.tab-panel.active{display:block}.tab-panel .panel{padding:14px;min-height:220px}.tab-panel h2{font-size:15px;color:#ffd85b;margin:0 0 12px;text-transform:uppercase;letter-spacing:1px}.muted{color:#aeb8bf}.data-note{font-size:11px;color:#e2c77c;border:1px solid #6d5728;background:#211b0e;padding:9px 11px;margin-top:12px}.footer{overflow:hidden;margin-top:12px;padding:8px;border-top:1px solid #46515a;color:#9ca7ae;font-size:9px;letter-spacing:1px}.footer span:first-child{float:left}.footer span:last-child{float:right}.cmds{overflow:hidden}.cmd{padding:8px;background:#0a1015;border:1px solid #2c3942;font-size:11px;margin-bottom:5px}.cmd code{color:#ffd85b;font-weight:bold}#action-note{margin:10px 0;padding:12px;border:1px solid #e7b52e;background:#111920}#action-note button{padding:7px 12px;background:#303941;color:#fff;border:1px solid #69747c}
+@media screen and (max-width:650px){.frame{padding:6px}.top{padding:8px 2px}.logo{font-size:27px}.game-title{font-size:12px;margin-left:8px;padding-left:8px}.server-status{clear:both;float:none;margin-top:8px}.grid-top>.panel,.lower>.panel:first-child,.lower>.panel:last-child{float:none;width:100%;margin-right:0}.action{font-size:11px}.nav button{padding:8px 6px;font-size:9px}.mode-row strong{width:88px}.mode-row b{width:78px}.profile>div:first-child{width:72%}}
+
 </style>
 </head>
 <body><main class="frame">
@@ -42,7 +18,7 @@
 <nav class="nav">
  <button class="active" data-tab="welcome">Welcome</button><button data-tab="rankings">Rankings</button><button data-tab="stats">My Stats</button><button data-tab="maps">Maps</button><button data-tab="players">Players</button><button data-tab="settings">Settings</button><button data-tab="commands">Commands</button><button data-tab="discord">Discord</button>
 </nav>
-<div id="action-note" class="panel" style="display:none;margin:12px 0;padding:16px;border:1px solid var(--gold)"><b id="action-title"></b><p id="action-message" class="muted"></p><button type="button" onclick="document.getElementById('action-note').style.display='none'">CLOSE</button></div>
+<div id="action-note" class="panel" style="display:none;margin:12px 0;padding:16px;border:1px solid #e7b52e"><b id="action-title"></b><p id="action-message" class="muted"></p><button type="button" onclick="document.getElementById('action-note').style.display='none'">CLOSE</button></div>
 <div id="home">
  <div class="hero-actions"><button id="join-button" class="action join" type="button">▶ &nbsp; JOIN GAME</button><button id="spectate-button" class="action spectate" type="button">◉ &nbsp; SPECTATE</button></div>
  <div class="grid-top">
@@ -71,59 +47,97 @@
 <section id="discord" class="tab-panel"><div class="panel"><h2>TKM Community</h2><p class="muted">Welcome to True Killing Machines. Add your official Discord invite URL to connect this panel to your community.</p></div></section>
 <footer class="footer"><span>TKM v1.0 · HL2DM</span><span>TKM | EXPERT DUEL MATCH SERVER</span></footer>
 </main>
-<script>
-const TKM_BRIDGE_URL = 'https://tkm-server-bridge.davidson92daniel.workers.dev';
-// Accept the valid session token even if an older dashboard URL already
-// contains an empty token= parameter before the bridge appends the live token.
-const sessionToken = new URLSearchParams(window.location.search)
-  .getAll('token')
-  .find(value => /^[a-f0-9]{32}$/i.test(value)) || null;
-
-function showAction(title, message) {
-  document.getElementById('action-title').textContent = title;
-  document.getElementById('action-message').textContent = message;
-  document.getElementById('action-note').style.display = 'block';
+<script type="text/javascript">
+var TKM_BRIDGE_URL = 'https://tkm-server-bridge.davidson92daniel.workers.dev';
+var sessionToken = '';
+(function () {
+  var query = window.location.search || '';
+  var matches = query.match(/[?&]token=([a-f0-9]{32})(?:&|$)/ig) || [];
+  var i, value;
+  for (i = 0; i < matches.length; i++) {
+    value = matches[i].replace(/^[?&]token=/i, '').replace(/&$/, '');
+    if (/^[a-f0-9]{32}$/i.test(value)) { sessionToken = value; break; }
+  }
+}());
+function byId(id) { return document.getElementById(id); }
+function setText(el, value) {
+  if (!el) return;
+  if (typeof el.textContent !== 'undefined') el.textContent = value;
+  else el.innerText = value;
 }
-
-async function sendGameCommand(command) {
+function addEvent(el, name, fn) {
+  if (!el) return;
+  if (el.addEventListener) el.addEventListener(name, fn, false);
+  else if (el.attachEvent) el.attachEvent('on' + name, fn);
+}
+function showAction(title, message) {
+  setText(byId('action-title'), title);
+  setText(byId('action-message'), message);
+  if (byId('action-note')) byId('action-note').style.display = 'block';
+}
+function sendGameCommand(command) {
   if (!sessionToken || !/^[a-f0-9]{32}$/i.test(sessionToken)) {
-    showAction('PLAYER SESSION NOT FOUND', 'This dashboard was not opened with your live game session. Close it and reconnect to the TKM server so it opens automatically.');
+    showAction('PLAYER SESSION NOT FOUND', 'This menu has no active game session. Close it and reconnect to the TKM server so the server can open your personal menu.');
     return;
   }
-
-  const button = document.getElementById(command === 'join' ? 'join-button' : 'spectate-button');
-  const originalText = button.textContent;
-  button.disabled = true;
-  button.textContent = command === 'join' ? 'SENDING JOIN…' : 'SENDING SPECTATE…';
-
-  try {
-    const response = await fetch(`${TKM_BRIDGE_URL}/api/command`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token: sessionToken, command })
-    });
-    const result = await response.json().catch(() => ({}));
-    if (!response.ok || !result.queued) {
-      const message = result.error || `Bridge returned HTTP ${response.status}.`;
-      showAction('REQUEST NOT ACCEPTED', message);
-      return;
+  var button = byId(command === 'join' ? 'join-button' : 'spectate-button');
+  var originalText = button ? (button.textContent || button.innerText) : '';
+  var xhr = new XMLHttpRequest();
+  if (button) { button.disabled = true; setText(button, command === 'join' ? 'SENDING JOIN...' : 'SENDING SPECTATE...'); }
+  xhr.onreadystatechange = function () {
+    if (xhr.readyState !== 4) return;
+    if (button) { button.disabled = false; setText(button, originalText); }
+    var result = {};
+    try { result = JSON.parse(xhr.responseText || '{}'); } catch (e) {}
+    if (xhr.status >= 200 && xhr.status < 300 && result.queued) {
+      showAction(command === 'join' ? 'JOIN REQUEST QUEUED' : 'SPECTATE REQUEST QUEUED', 'The bridge accepted your request. The game server will process it on its next poll.');
+    } else {
+      showAction('REQUEST NOT ACCEPTED', result.error || ('Bridge returned HTTP ' + xhr.status + '.'));
     }
-    showAction(command === 'join' ? 'JOIN REQUEST QUEUED' : 'SPECTATE REQUEST QUEUED', 'The request reached the bridge. The server will attempt it on its next poll; XMS may refuse entry while a competitive match is active.');
-  } catch (error) {
+  };
+  xhr.onerror = function () {
+    if (button) { button.disabled = false; setText(button, originalText); }
     showAction('CONNECTION ERROR', 'Could not contact the TKM server bridge. Please try again.');
-  } finally {
-    button.disabled = false;
-    button.textContent = originalText;
+  };
+  try {
+    xhr.open('POST', TKM_BRIDGE_URL + '/api/command', true);
+    xhr.setRequestHeader('Content-Type', 'application/json');
+    xhr.setRequestHeader('Accept', 'application/json');
+    xhr.send(JSON.stringify({ token: sessionToken, command: command }));
+  } catch (e) {
+    if (button) { button.disabled = false; setText(button, originalText); }
+    showAction('CONNECTION ERROR', 'The embedded browser could not send the request.');
   }
 }
-
-document.getElementById('join-button').addEventListener('click', () => sendGameCommand('join'));
-document.getElementById('spectate-button').addEventListener('click', () => sendGameCommand('spectate'));
-
-document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => {
-  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b === btn));
-  const home = document.getElementById('home');
-  home.style.display = btn.dataset.tab === 'welcome' ? 'block' : 'none';
-  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === btn.dataset.tab));
-}));
+function hasClass(el, name) {
+  return (' ' + el.className + ' ').indexOf(' ' + name + ' ') !== -1;
+}
+function addClass(el, name) { if (!hasClass(el, name)) el.className = (el.className ? el.className + ' ' : '') + name; }
+function removeClass(el, name) { el.className = (' ' + el.className + ' ').replace(' ' + name + ' ', ' ').replace(/^\s+|\s+$/g, ''); }
+function toggleClass(el, name, on) { if (on) addClass(el, name); else removeClass(el, name); }
+function initTabs() {
+  var buttons = document.getElementsByTagName('button');
+  var i;
+  for (i = 0; i < buttons.length; i++) {
+    if (buttons[i].getAttribute('data-tab')) {
+      (function (btn) {
+        addEvent(btn, 'click', function () {
+          var all = document.getElementsByTagName('button');
+          var panels = document.getElementsByTagName('div');
+          var j, tab = btn.getAttribute('data-tab');
+          for (j = 0; j < all.length; j++) {
+            if (all[j].getAttribute('data-tab')) toggleClass(all[j], 'active', all[j] === btn);
+          }
+          if (byId('home')) byId('home').style.display = tab === 'welcome' ? 'block' : 'none';
+          for (j = 0; j < panels.length; j++) {
+            if (hasClass(panels[j], 'tab-panel')) toggleClass(panels[j], 'active', panels[j].id === tab);
+          }
+        });
+      }(buttons[i]));
+    }
+  }
+}
+addEvent(byId('join-button'), 'click', function () { sendGameCommand('join'); });
+addEvent(byId('spectate-button'), 'click', function () { sendGameCommand('spectate'); });
+initTabs();
 </script></body></html>
