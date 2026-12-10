@@ -108,7 +108,7 @@ async function sendGameCommand(command) {
       showAction('REQUEST NOT ACCEPTED', message);
       return;
     }
-    showAction(command === 'join' ? 'JOIN REQUEST QUEUED' : 'SPECTATE REQUEST QUEUED', 'The server bridge accepted your request. The game server will process it on its next poll.');
+    showAction(command === 'join' ? 'JOIN REQUEST QUEUED' : 'SPECTATE REQUEST QUEUED', 'The request reached the bridge. The server will attempt it on its next poll; XMS may refuse entry while a competitive match is active.');
   } catch (error) {
     showAction('CONNECTION ERROR', 'Could not contact the TKM server bridge. Please try again.');
   } finally {
