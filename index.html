@@ -14,7 +14,7 @@
 .nav button{background:transparent;border:0;color:#d5dadd;padding:10px 15px;font-size:11px;font-weight:800;letter-spacing:.6px;cursor:pointer;border-bottom:2px solid transparent}
 .nav button:hover,.nav button.active{color:var(--gold2);background:#202a31;border-bottom-color:var(--gold)}
 .hero-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0 12px}
-.action{height:48px;border-radius:5px;display:flex;align-items:center;justify-content:center;gap:12px;text-decoration:none;font-weight:1000;letter-spacing:1px;font-size:15px}
+.action{height:48px;border-radius:5px;display:flex;align-items:center;justify-content:center;gap:12px;text-decoration:none;font-weight:1000;letter-spacing:1px;font-size:15px;cursor:pointer}
 .join{color:#16120a;background:linear-gradient(#ffdf69,#d69b16);border:1px solid #ffdc56;box-shadow:0 0 15px #e8b32e35}
 .spectate{color:#f0f2f3;background:linear-gradient(#343b40,#161c21);border:1px solid #737d84}
 .grid-top{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -42,9 +42,8 @@
 <nav class="nav">
  <button class="active" data-tab="welcome">Welcome</button><button data-tab="rankings">Rankings</button><button data-tab="stats">My Stats</button><button data-tab="maps">Maps</button><button data-tab="players">Players</button><button data-tab="settings">Settings</button><button data-tab="commands">Commands</button><button data-tab="discord">Discord</button>
 </nav>
-<div id="action-note" class="panel" style="display:none;margin:12px 0;padding:16px;border:1px solid var(--gold)"><b id="action-title"></b><p id="action-message" class="muted"></p><button type="button" onclick="document.getElementById('action-note').style.display='none'">CLOSE</button></div>
 <div id="home">
- <div class="hero-actions"><button class="action join" type="button" onclick="showAction('JOIN GAME','Type !tkm_join in the in-game chat to join the current DM/TDM game.')">▶ &nbsp; JOIN GAME</button><button class="action spectate" type="button" onclick="showAction('SPECTATE','Type !tkm_spectate in the in-game chat to move to spectators.')">◉ &nbsp; SPECTATE</button></div>
+ <div class="hero-actions"><a class="action join" href="command:join" title="Join the current game">▶ &nbsp; JOIN GAME</a><a class="action spectate" href="command:spectate" title="Move to spectators">◉ &nbsp; SPECTATE</a></div>
  <div class="grid-top">
   <section class="panel"><div class="panel-head"><span>Welcome to TKM</span><span class="muted">Season 2 · Competitive</span></div><div class="panel-body profile"><div><div class="welcome">Welcome, challenger.</div><div class="season">Your live player profile appears here when connected to the TKM stats feed.</div><div class="player">[TKM] Player</div><span class="rank">UNRANKED</span><div class="elo">— <small>ELO</small></div></div><div class="emblem">✦</div></div></section>
   <section class="panel"><div class="panel-head"><span>Now Playing</span><span class="muted">LIVE DATA</span></div><div class="panel-body"><div class="player-list"><div class="player-row"><span>Player list provided by server feed</span><span class="pill">LIVE</span></div><div class="player-row"><span>Connect server query/API to show names</span><span class="pill">INFO</span></div><div class="player-row"><span>In-game scoreboard remains current</span><span class="pill you">TAB</span></div></div></div></section>
@@ -67,12 +66,11 @@
 <section id="maps" class="tab-panel"><div class="panel"><h2>Maps</h2><p class="muted">Use the XMS map list in-game for the live rotation. This page can be populated from the server mapcycle when a feed is connected.</p><div class="cmds"><div class="cmd"><span>List available maps</span><code>!maplist</code></div><div class="cmd"><span>Start map vote</span><code>!run</code></div></div></div></section>
 <section id="players" class="tab-panel"><div class="panel"><h2>Players Online</h2><p class="muted">Live names, player count and ranks require a server query/API feed. The in-game scoreboard is the accurate live list until that connection is added.</p></div></section>
 <section id="settings" class="tab-panel"><div class="panel"><h2>Settings</h2><p class="muted">Player-side preferences and supported server options can be connected here. Server settings remain controlled by the server.</p><div class="cmds"><div class="cmd"><span>Toggle sway</span><code>!sway</code></div><div class="cmd"><span>Toggle magnum zoom</span><code>!zoom</code></div></div></div></section>
-<section id="commands" class="tab-panel"><div class="panel"><h2>Server Commands</h2><div class="cmds"><div class="cmd"><span>Open TKM dashboard</span><code>!menu</code></div><div class="cmd"><span>Join current game</span><code>!tkm_join</code></div><div class="cmd"><span>Spectate</span><code>!tkm_spectate</code></div><div class="cmd"><span>Open original XMS menu (fallback)</span><code>!xmsmenu</code></div><div class="cmd"><span>List maps</span><code>!maplist</code></div><div class="cmd"><span>Start match</span><code>!start</code></div><div class="cmd"><span>Deathmatch</span><code>!dm</code></div><div class="cmd"><span>Team Deathmatch</span><code>!tdm</code></div></div></div></section>
+<section id="commands" class="tab-panel"><div class="panel"><h2>Server Commands</h2><div class="cmds"><div class="cmd"><span>Open TKM dashboard</span><code>!menu</code></div><div class="cmd"><span>Join current game</span><code>!join</code></div><div class="cmd"><span>Spectate</span><code>!spectate / !spec</code></div><div class="cmd"><span>List maps</span><code>!maplist</code></div><div class="cmd"><span>Start match</span><code>!start</code></div><div class="cmd"><span>Deathmatch</span><code>!dm</code></div><div class="cmd"><span>Team Deathmatch</span><code>!tdm</code></div></div></div></section>
 <section id="discord" class="tab-panel"><div class="panel"><h2>TKM Community</h2><p class="muted">Welcome to True Killing Machines. Add your official Discord invite URL to connect this panel to your community.</p></div></section>
 <footer class="footer"><span>TKM v1.0 · HL2DM</span><span>TKM | EXPERT DUEL MATCH SERVER</span></footer>
 </main>
 <script>
-function showAction(title,message){document.getElementById('action-title').textContent=title;document.getElementById('action-message').textContent=message;document.getElementById('action-note').style.display='block';}
 document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{
  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b===btn));
  const home=document.getElementById('home');home.style.display=btn.dataset.tab==='welcome'?'block':'none';
