@@ -37,13 +37,14 @@
 <body><main class="frame">
 <header class="top">
  <div class="brand"><div class="logo">TKM<small>TRUE KILLING MACHINES</small></div><div class="game-title">HL2DM<span>MATCH SERVER</span></div></div>
- <div class="server-status"><i class="dot"></i><b>TKM | EXPERT DUEL MATCH SERVER</b><span class="slots">●●● ▰▰ 5 / 16</span></div>
+ <div class="server-status"><i class="dot"></i><b>TKM | EXPERT DUEL MATCH SERVER</b><span class="slots">SERVER DATA · LIVE FEED NOT CONNECTED</span></div>
 </header>
 <nav class="nav">
  <button class="active" data-tab="welcome">Welcome</button><button data-tab="rankings">Rankings</button><button data-tab="stats">My Stats</button><button data-tab="maps">Maps</button><button data-tab="players">Players</button><button data-tab="settings">Settings</button><button data-tab="commands">Commands</button><button data-tab="discord">Discord</button>
 </nav>
+<div id="action-note" class="panel" style="display:none;margin:12px 0;padding:16px;border:1px solid var(--gold)"><b id="action-title"></b><p id="action-message" class="muted"></p><button type="button" onclick="document.getElementById('action-note').style.display='none'">CLOSE</button></div>
 <div id="home">
- <div class="hero-actions"><a class="action join" href="command:sm_xmenu">▶ &nbsp; JOIN GAME</a><a class="action spectate" href="command:jointeam 1">◉ &nbsp; SPECTATE</a></div>
+ <div class="hero-actions"><button class="action join" type="button" onclick="showAction('JOIN GAME','Type !tkm_join in the in-game chat to join the current DM/TDM game.')">▶ &nbsp; JOIN GAME</button><button class="action spectate" type="button" onclick="showAction('SPECTATE','Type !tkm_spectate in the in-game chat to move to spectators.')">◉ &nbsp; SPECTATE</button></div>
  <div class="grid-top">
   <section class="panel"><div class="panel-head"><span>Welcome to TKM</span><span class="muted">Season 2 · Competitive</span></div><div class="panel-body profile"><div><div class="welcome">Welcome, challenger.</div><div class="season">Your live player profile appears here when connected to the TKM stats feed.</div><div class="player">[TKM] Player</div><span class="rank">UNRANKED</span><div class="elo">— <small>ELO</small></div></div><div class="emblem">✦</div></div></section>
   <section class="panel"><div class="panel-head"><span>Now Playing</span><span class="muted">LIVE DATA</span></div><div class="panel-body"><div class="player-list"><div class="player-row"><span>Player list provided by server feed</span><span class="pill">LIVE</span></div><div class="player-row"><span>Connect server query/API to show names</span><span class="pill">INFO</span></div><div class="player-row"><span>In-game scoreboard remains current</span><span class="pill you">TAB</span></div></div></div></section>
@@ -61,16 +62,17 @@
   </div></section>
  </div>
 </div>
-<section id="rankings" class="tab-panel"><div class="panel"><h2>Rankings & Leaderboard</h2><p class="muted">Connect the existing gameME/ranking provider feed to display live ELO and leaderboard positions. No player ratings are fabricated on this page.</p><div class="data-note">Your live ranking system remains authoritative. The web dashboard needs a read-only data endpoint before it can display current ranks.</div></div></section>
+<section id="rankings" class="tab-panel"><div class="panel"><h2>Rankings & Leaderboard</h2><p class="muted">Your XMS/gameME ranking remains authoritative. This static website cannot read private server statistics directly; a read-only gameME/API endpoint is required before live ELO and leaderboard rows can be shown.</p><div class="data-note">Your live ranking system remains authoritative. The web dashboard needs a read-only data endpoint before it can display current ranks.</div></div></section>
 <section id="stats" class="tab-panel"><div class="panel"><h2>My Statistics</h2><p class="muted">Personal ELO, kills, deaths, wins and match history can be shown here once the stats provider exposes a player-specific API endpoint.</p></div></section>
 <section id="maps" class="tab-panel"><div class="panel"><h2>Maps</h2><p class="muted">Use the XMS map list in-game for the live rotation. This page can be populated from the server mapcycle when a feed is connected.</p><div class="cmds"><div class="cmd"><span>List available maps</span><code>!maplist</code></div><div class="cmd"><span>Start map vote</span><code>!run</code></div></div></div></section>
 <section id="players" class="tab-panel"><div class="panel"><h2>Players Online</h2><p class="muted">Live names, player count and ranks require a server query/API feed. The in-game scoreboard is the accurate live list until that connection is added.</p></div></section>
 <section id="settings" class="tab-panel"><div class="panel"><h2>Settings</h2><p class="muted">Player-side preferences and supported server options can be connected here. Server settings remain controlled by the server.</p><div class="cmds"><div class="cmd"><span>Toggle sway</span><code>!sway</code></div><div class="cmd"><span>Toggle magnum zoom</span><code>!zoom</code></div></div></div></section>
-<section id="commands" class="tab-panel"><div class="panel"><h2>Server Commands</h2><div class="cmds"><div class="cmd"><span>Open TKM dashboard</span><code>!menu</code></div><div class="cmd"><span>Open original XMS menu</span><code>!xmsmenu</code></div><div class="cmd"><span>List maps</span><code>!maplist</code></div><div class="cmd"><span>Start match</span><code>!start</code></div><div class="cmd"><span>Deathmatch</span><code>!dm</code></div><div class="cmd"><span>Team Deathmatch</span><code>!tdm</code></div></div></div></section>
+<section id="commands" class="tab-panel"><div class="panel"><h2>Server Commands</h2><div class="cmds"><div class="cmd"><span>Open TKM dashboard</span><code>!menu</code></div><div class="cmd"><span>Join current game</span><code>!tkm_join</code></div><div class="cmd"><span>Spectate</span><code>!tkm_spectate</code></div><div class="cmd"><span>Open original XMS menu (fallback)</span><code>!xmsmenu</code></div><div class="cmd"><span>List maps</span><code>!maplist</code></div><div class="cmd"><span>Start match</span><code>!start</code></div><div class="cmd"><span>Deathmatch</span><code>!dm</code></div><div class="cmd"><span>Team Deathmatch</span><code>!tdm</code></div></div></div></section>
 <section id="discord" class="tab-panel"><div class="panel"><h2>TKM Community</h2><p class="muted">Welcome to True Killing Machines. Add your official Discord invite URL to connect this panel to your community.</p></div></section>
 <footer class="footer"><span>TKM v1.0 · HL2DM</span><span>TKM | EXPERT DUEL MATCH SERVER</span></footer>
 </main>
 <script>
+function showAction(title,message){document.getElementById('action-title').textContent=title;document.getElementById('action-message').textContent=message;document.getElementById('action-note').style.display='block';}
 document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{
  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b===btn));
  const home=document.getElementById('home');home.style.display=btn.dataset.tab==='welcome'?'block':'none';
