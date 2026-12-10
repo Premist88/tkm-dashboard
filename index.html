@@ -70,10 +70,82 @@
 <section id="discord" class="tab-panel"><div class="panel"><h2>TKM Community</h2><p class="muted">Welcome to True Killing Machines. Add your official Discord invite URL to connect this panel to your community.</p></div></section>
 <footer class="footer"><span>TKM v1.0 · HL2DM</span><span>TKM | EXPERT DUEL MATCH SERVER</span></footer>
 </main>
+
 <script>
-document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{
- document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b===btn));
- const home=document.getElementById('home');home.style.display=btn.dataset.tab==='welcome'?'block':'none';
- document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id===btn.dataset.tab));
-}));
-</script></body></html>
+const BRIDGE_API = "https://tkm-server-bridge.davidson92daniel.workers.dev";
+
+// The SourceMod plugin adds this token when opening the dashboard.
+const sessionToken = new URLSearchParams(window.location.search).get("token");
+
+// Existing TKM navigation.
+document.querySelectorAll(".nav [data-tab]").forEach(btn => {
+    btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav [data-tab]").forEach(item => {
+            item.classList.toggle("active", item === btn);
+        });
+
+        const selectedTab = btn.dataset.tab;
+        const home = document.getElementById("home");
+
+        home.style.display = selectedTab === "welcome" ? "block" : "none";
+
+        document.querySelectorAll(".tab-panel").forEach(panel => {
+            panel.classList.toggle("active", panel.id === selectedTab);
+        });
+    });
+});
+
+// Send a request to the Cloudflare bridge.
+async function sendTKMCommand(command, button) {
+    if (!sessionToken) {
+        alert("No player session found. Open the dashboard in-game using !sm_tkm_dashboard.");
+        return;
+    }
+
+    button.style.opacity = "0.6";
+    button.style.pointerEvents = "none";
+
+    try {
+        const response = await fetch(BRIDGE_API + "/api/command", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                token: sessionToken,
+                command: command
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Request failed");
+        }
+
+        alert(command === "join"
+            ? "JOIN request sent to the TKM server."
+            : "SPECTATE request sent to the TKM server."
+        );
+
+    } catch (error) {
+        alert("TKM Bridge: " + error.message);
+
+    } finally {
+        button.style.opacity = "1";
+        button.style.pointerEvents = "auto";
+    }
+}
+
+// JOIN GAME button.
+document.querySelector(".join").addEventListener("click", function(event) {
+    event.preventDefault();
+    sendTKMCommand("join", this);
+});
+
+// SPECTATE button.
+document.querySelector(".spectate").addEventListener("click", function(event) {
+    event.preventDefault();
+    sendTKMCommand("spectate", this);
+});
+</script>
