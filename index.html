@@ -73,7 +73,11 @@
 </main>
 <script>
 const TKM_BRIDGE_URL = 'https://tkm-server-bridge.davidson92daniel.workers.dev';
-const sessionToken = new URLSearchParams(window.location.search).get('token');
+// Accept the valid session token even if an older dashboard URL already
+// contains an empty token= parameter before the bridge appends the live token.
+const sessionToken = new URLSearchParams(window.location.search)
+  .getAll('token')
+  .find(value => /^[a-f0-9]{32}$/i.test(value)) || null;
 
 function showAction(title, message) {
   document.getElementById('action-title').textContent = title;
