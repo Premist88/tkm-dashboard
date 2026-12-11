@@ -27,7 +27,7 @@ function validToken(token) {
   return typeof token === "string" && /^[a-f0-9]{32}$/i.test(token);
 }
 function validSteamId(id) {
-  return typeof id === "string" && /^\\d{15,20}$/.test(id);
+  return typeof id === "string" && /^\d{15,20}$/.test(id);
 }
 
 export default {
