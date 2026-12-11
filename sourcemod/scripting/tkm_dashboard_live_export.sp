@@ -56,7 +56,11 @@ void EscapeJson(const char[] input, char[] output, int maxlen)
 
 public Action Timer_Publish(Handle timer)
 {
-    if (gBusy || gSecret == null || gEnabled == null || !gEnabled.BoolValue)
+    if (gBusy) return Plugin_Continue;
+    // Retry in case the bridge plugin creates its ConVars after this exporter loads.
+    if (gSecret == null) gSecret = FindConVar("sm_tkm_bridge_secret");
+    if (gEnabled == null) gEnabled = FindConVar("sm_tkm_bridge_enabled");
+    if (gSecret == null || gEnabled == null || !gEnabled.BoolValue)
         return Plugin_Continue;
 
     char secret[256];
@@ -100,7 +104,11 @@ public Action Timer_Publish(Handle timer)
     SteamWorks_SetHTTPRequestNetworkActivityTimeout(request, 10);
     SteamWorks_SetHTTPCallbacks(request, OnPublishComplete);
     gBusy = true;
-    SteamWorks_SendHTTPRequest(request);
+    if (!SteamWorks_SendHTTPRequest(request))
+    {
+        delete request;
+        gBusy = false;
+    }
     return Plugin_Continue;
 }
 
