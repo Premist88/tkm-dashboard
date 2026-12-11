@@ -1,0 +1,55 @@
+name: Build TKM SourcePawn exporters
+
+on:
+  push:
+    branches:
+      - live-rankings-feed-1.0
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: windows-latest
+    steps:
+      - name: Check out dashboard source
+        uses: actions/checkout@v4
+
+      - name: Download matching SourceMod 1.12 compiler
+        shell: pwsh
+        run: |
+          $url = "https://github.com/alliedmodders/sourcemod/releases/download/1.12.0.7263/sourcemod-1.12.0-git7263-windows.zip"
+          Invoke-WebRequest -Uri $url -OutFile "$env:RUNNER_TEMP\sourcemod.zip"
+          Expand-Archive "$env:RUNNER_TEMP\sourcemod.zip" "$env:RUNNER_TEMP\sm" -Force
+          $compiler = Get-ChildItem "$env:RUNNER_TEMP\sm" -Filter spcomp.exe -Recurse | Select-Object -First 1
+          if (-not $compiler) { throw "spcomp.exe was not found in the SourceMod archive." }
+          "SPCOMP=$($compiler.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Add SteamWorks include used by the existing bridge
+        shell: pwsh
+        run: |
+          $includeDir = Split-Path $env:SPCOMP
+          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/KyleSanderson/SteamWorks/master/Pawn/includes/SteamWorks.inc" -OutFile (Join-Path $includeDir "SteamWorks.inc")
+
+      - name: Compile live and ranking exporters
+        shell: pwsh
+        run: |
+          $out = Join-Path $PWD "build"
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          & $env:SPCOMP "sourcemod/scripting/tkm_dashboard_live_export.sp" "-i$(Split-Path $env:SPCOMP)" "-o$(Join-Path $out 'tkm_dashboard_live_export.smx')"
+          if ($LASTEXITCODE -ne 0) { throw "Live exporter compilation failed." }
+          & $env:SPCOMP "sourcemod/scripting/tkm_ranking_dashboard_export.sp" "-i$(Split-Path $env:SPCOMP)" "-o$(Join-Path $out 'tkm_ranking_dashboard_export.smx')"
+          if ($LASTEXITCODE -ne 0) { throw "Ranking exporter compilation failed." }
+          Get-ChildItem $out
+
+      - name: Upload compiled plugins
+        uses: actions/upload-artifact@v4
+        with:
+          name: tkm-dashboard-exporters-sm-1.12.0.7263
+          path: build/*.smx
+          if-no-files-found: error
+          retention-days: 14
