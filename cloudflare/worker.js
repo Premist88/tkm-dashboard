@@ -14,8 +14,11 @@ async function readInput(request) {
   const type = request.headers.get("content-type") || "";
   if (type.includes("application/json")) return await request.json();
   if (type.includes("application/x-www-form-urlencoded")) {
-    const form = await request.formData();
-    return Object.fromEntries(form.entries());
+    // SteamWorks posts URL-encoded parameters. Parse the raw body directly;
+    // Request.formData() can throw on malformed/edge-case bodies and turn a
+    // normal bad request into an opaque Cloudflare HTTP 500.
+    const raw = await request.text();
+    return Object.fromEntries(new URLSearchParams(raw).entries());
   }
   return {};
 }
@@ -32,6 +35,7 @@ function validSteamId(id) {
 
 export default {
   async fetch(request, env) {
+    try {
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
     const url = new URL(request.url);
     if (url.pathname === "/health" && request.method === "GET")
@@ -221,5 +225,11 @@ export default {
       return json({ ok: true, available: true, stats: JSON.parse(raw) });
     }
     return json({ error: "Not found" }, 404);
+    } catch (error) {
+      // Keep the client response generic; the detailed cause is available in
+      // Cloudflare Worker Logs for diagnosis without exposing secrets.
+      console.error("TKM Worker request failed:", error && error.stack ? error.stack : String(error));
+      return json({ error: "Internal server error" }, 500);
+    }
   }
 };
