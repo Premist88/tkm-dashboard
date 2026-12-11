@@ -15,6 +15,7 @@ ConVar gEnabled;
 char gPath[PLATFORM_MAX_PATH];
 Handle gTimer;
 int gRequestsInFlight;
+int gSessionStart[MAXPLAYERS + 1];
 
 public Plugin myinfo =
 {
@@ -31,7 +32,19 @@ public void OnPluginStart()
     gEnabled = FindConVar("sm_tkm_bridge_enabled");
     BuildPath(Path_SM, gPath, sizeof(gPath), "data/tkm_ranking.txt");
     RegConsoleCmd("sm_tkm_rank_export_status", Cmd_Status);
+    for (int client = 1; client <= MaxClients; client++)
+        if (IsClientInGame(client) && !IsFakeClient(client)) gSessionStart[client] = GetTime();
     gTimer = CreateTimer(30.0, Timer_Export, _, TIMER_REPEAT);
+}
+
+public void OnClientPutInServer(int client)
+{
+    if (!IsFakeClient(client)) gSessionStart[client] = GetTime();
+}
+
+public void OnClientDisconnect(int client)
+{
+    gSessionStart[client] = 0;
 }
 
 public void OnPluginEnd()
@@ -133,12 +146,15 @@ void AppendPersonalPlayer(KeyValues kv, int client, char[] output, int maxlen)
     RankName(pub, pubRank, sizeof(pubRank));
     RankName(comp, compRank, sizeof(compRank));
 
+    int playtime = kv.GetNum("playtime", 0);
+    if (gSessionStart[client] > 0) playtime += GetTime() - gSessionStart[client];
+
     Format(row, sizeof(row),
         "%s{\"steamid64\":\"%s\",\"name\":\"%s\",\"publicPoints\":%d,\"competitivePoints\":%d,\"kills\":%d,\"deaths\":%d,\"headshots\":%d,\"wins\":%d,\"losses\":%d,\"matches\":%d,\"bestStreak\":%d,\"playtime\":%d,\"publicRank\":\"%s\",\"competitiveRank\":\"%s\"}",
         output[0] == '\0' ? "" : ",", steam64, escaped, pub, comp,
         kv.GetNum("kills", 0), kv.GetNum("deaths", 0), kv.GetNum("headshots", 0),
         kv.GetNum("comp_wins", 0), kv.GetNum("comp_losses", 0), kv.GetNum("comp_matches", 0),
-        kv.GetNum("best_streak", 0), kv.GetNum("playtime", 0), pubRank, compRank);
+        kv.GetNum("best_streak", 0), playtime, pubRank, compRank);
 
     int used = strlen(output);
     int len = strlen(row);
