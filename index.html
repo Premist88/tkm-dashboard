@@ -59,6 +59,7 @@ var sessionToken = '';
     if (/^[a-f0-9]{32}$/i.test(value)) { sessionToken = value; break; }
   }
 }());
+window.TKM_SESSION_TOKEN = sessionToken;
 function byId(id) { return document.getElementById(id); }
 function setText(el, value) {
   if (!el) return;
