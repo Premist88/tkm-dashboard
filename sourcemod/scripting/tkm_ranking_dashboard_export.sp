@@ -4,11 +4,11 @@
 #include <sourcemod>
 #include <SteamWorks>
 
-#define EXPORT_VERSION "1.0"
+#define EXPORT_VERSION "1.1"
 #define BRIDGE_URL "https://tkm-server-bridge.davidson92daniel.workers.dev"
 #define AUTH_LEN 64
 #define TOP_COUNT 10
-#define JSON_MAX 8192
+#define JSON_MAX 16000
 
 ConVar gSecret;
 ConVar gEnabled;
@@ -20,7 +20,7 @@ public Plugin myinfo =
 {
     name = "TKM Ranking Dashboard Export",
     author = "TKM",
-    description = "Read-only public and competitive leaderboard exporter",
+    description = "Read-only public, competitive and private player stats exporter",
     version = EXPORT_VERSION,
     url = "https://github.com/Premist88/tkm-dashboard"
 };
@@ -116,30 +116,79 @@ void BuildTop(KeyValues kv, const char[] key, char[] output, int maxlen)
     }
 }
 
+void AppendPersonalPlayer(KeyValues kv, int client, char[] output, int maxlen)
+{
+    if (!IsClientInGame(client) || IsFakeClient(client)) return;
+
+    char auth[AUTH_LEN], steam64[AUTH_LEN], name[MAX_NAME_LENGTH], escaped[MAX_NAME_LENGTH * 2];
+    if (!GetClientAuthId(client, AuthId_Steam2, auth, sizeof(auth), true)) return;
+    if (!GetClientAuthId(client, AuthId_SteamID64, steam64, sizeof(steam64), true)) return;
+    if (!kv.JumpToKey(auth, false)) { kv.Rewind(); return; }
+
+    GetClientName(client, name, sizeof(name));
+    EscapeJson(name, escaped, sizeof(escaped));
+    int pub = kv.GetNum("public_points", 0);
+    int comp = kv.GetNum("comp_points", 0);
+    char pubRank[32], compRank[32], row[768];
+    RankName(pub, pubRank, sizeof(pubRank));
+    RankName(comp, compRank, sizeof(compRank));
+
+    Format(row, sizeof(row),
+        "%s{\"steamid64\":\"%s\",\"name\":\"%s\",\"publicPoints\":%d,\"competitivePoints\":%d,\"kills\":%d,\"deaths\":%d,\"headshots\":%d,\"wins\":%d,\"losses\":%d,\"matches\":%d,\"bestStreak\":%d,\"playtime\":%d,\"publicRank\":\"%s\",\"competitiveRank\":\"%s\"}",
+        output[0] == '\0' ? "" : ",", steam64, escaped, pub, comp,
+        kv.GetNum("kills", 0), kv.GetNum("deaths", 0), kv.GetNum("headshots", 0),
+        kv.GetNum("comp_wins", 0), kv.GetNum("comp_losses", 0), kv.GetNum("comp_matches", 0),
+        kv.GetNum("best_streak", 0), kv.GetNum("playtime", 0), pubRank, compRank);
+
+    int used = strlen(output);
+    int len = strlen(row);
+    if (used + len < maxlen - 1) StrCat(output, maxlen, row);
+    kv.Rewind();
+}
+
 public Action Timer_Export(Handle timer)
 {
-    if (gBusy || gSecret == null || gEnabled == null || !gEnabled.BoolValue) return Plugin_Continue;
+    if (gBusy) return Plugin_Continue;
+
+    // Retry lookups in case this exporter loads before the bridge plugin.
+    if (gSecret == null) gSecret = FindConVar("sm_tkm_bridge_secret");
+    if (gEnabled == null) gEnabled = FindConVar("sm_tkm_bridge_enabled");
+    if (gSecret == null || gEnabled == null || !gEnabled.BoolValue) return Plugin_Continue;
+
     char secret[256];
     gSecret.GetString(secret, sizeof(secret));
-    if (secret[0] == '\0') return Plugin_Continue;
+    if (secret[0] == '\0' || !FileExists(gPath)) return Plugin_Continue;
 
     KeyValues kv = new KeyValues("TKMRanking");
-    if (!kv.ImportFromFile(gPath))
-    {
-        delete kv;
-        return Plugin_Continue;
-    }
+    FileToKeyValues(kv, gPath);
 
-    char publicTop[3000], competitiveTop[3000], snapshot[JSON_MAX];
+    char publicTop[3000], competitiveTop[3000], personal[JSON_MAX], snapshot[JSON_MAX];
     BuildTop(kv, "public_points", publicTop, sizeof(publicTop));
     BuildTop(kv, "comp_points", competitiveTop, sizeof(competitiveTop));
-    delete kv;
-    Format(snapshot, sizeof(snapshot), "{\"publicTop\":[%s],\"competitiveTop\":[%s]}", publicTop, competitiveTop);
 
+    personal[0] = '\0';
+    for (int client = 1; client <= MaxClients; client++)
+        AppendPersonalPlayer(kv, client, personal, sizeof(personal));
+    delete kv;
+
+    Format(snapshot, sizeof(snapshot),
+        "{\"publicTop\":[%s],\"competitiveTop\":[%s]}", publicTop, competitiveTop);
+    SendSnapshot("/api/rankings", snapshot, secret);
+
+    if (personal[0] != '\0')
+    {
+        Format(snapshot, sizeof(snapshot), "{\"players\":[%s]}", personal);
+        SendSnapshot("/api/personal", snapshot, secret);
+    }
+    return Plugin_Continue;
+}
+
+void SendSnapshot(const char[] route, const char[] snapshot, const char[] secret)
+{
     char url[256], auth[300];
-    Format(url, sizeof(url), "%s/api/rankings", BRIDGE_URL);
+    Format(url, sizeof(url), "%s%s", BRIDGE_URL, route);
     Handle request = SteamWorks_CreateHTTPRequest(k_EHTTPMethodPOST, url);
-    if (request == INVALID_HANDLE) return Plugin_Continue;
+    if (request == INVALID_HANDLE) return;
     Format(auth, sizeof(auth), "Bearer %s", secret);
     SteamWorks_SetHTTPRequestHeaderValue(request, "Authorization", auth);
     SteamWorks_SetHTTPRequestHeaderValue(request, "Content-Type", "application/x-www-form-urlencoded");
@@ -147,8 +196,11 @@ public Action Timer_Export(Handle timer)
     SteamWorks_SetHTTPRequestNetworkActivityTimeout(request, 10);
     SteamWorks_SetHTTPCallbacks(request, OnExportComplete);
     gBusy = true;
-    SteamWorks_SendHTTPRequest(request);
-    return Plugin_Continue;
+    if (!SteamWorks_SendHTTPRequest(request))
+    {
+        delete request;
+        gBusy = false;
+    }
 }
 
 public void OnExportComplete(Handle request, bool failure, bool successful, EHTTPStatusCode status)
