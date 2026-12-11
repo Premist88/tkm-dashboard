@@ -66,8 +66,55 @@
       safeText(el("tkm-ranking-updated"), data.updated ? "Updated " + new Date(data.updated).toLocaleString() : "Waiting for server export");
     });
   }
+
+  function loadMe() {
+    var target = el("tkm-my-stats");
+    if (!target) return;
+    if (!window.TKM_SESSION_TOKEN) {
+      safeText(target, "Open this dashboard from inside the TKM server to load your personal statistics.");
+      return;
+    }
+    var xhr = new XMLHttpRequest();
+    xhr.open("GET", API + "/api/me", true);
+    xhr.setRequestHeader("Authorization", "Bearer " + window.TKM_SESSION_TOKEN);
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState !== 4) return;
+      var data = {};
+      try { data = JSON.parse(xhr.responseText || "{}"); } catch (e) {}
+      if (xhr.status < 200 || xhr.status >= 300) {
+        safeText(target, data.error || "Could not load your personal statistics.");
+        return;
+      }
+      if (!data.available || !data.stats) {
+        safeText(target, data.message || "Your stats will appear when you are connected to the server.");
+        return;
+      }
+      var s = data.stats;
+      target.textContent = "";
+      var items = [
+        ["Public rank", s.publicRank], ["Public points", s.publicPoints],
+        ["Competitive rank", s.competitiveRank], ["Competitive points", s.competitivePoints],
+        ["Kills", s.kills], ["Deaths", s.deaths],
+        ["K/D ratio", (s.deaths > 0 ? (s.kills / s.deaths) : s.kills).toFixed(2)],
+        ["Headshots", s.headshots], ["Wins", s.wins], ["Losses", s.losses],
+        ["Matches", s.matches], ["Best streak", s.bestStreak],
+        ["Playtime", Math.floor(s.playtime / 3600) + "h " + Math.floor((s.playtime % 3600) / 60) + "m"]
+      ];
+      items.forEach(function (item) {
+        var card = make("div", "cmd");
+        card.appendChild(make("span", "muted", item[0]));
+        card.appendChild(make("strong", "", String(item[1])));
+        target.appendChild(card);
+      });
+      safeText(el("tkm-my-stats-name"), s.name);
+      safeText(el("tkm-my-stats-updated"), "Updated " + new Date(s.updated).toLocaleString());
+    };
+    xhr.send();
+  }
+
   function loadLive() { get("/api/live", function (err, data) { if (!err) renderLive(data); }); }
-  loadLive(); loadRankings();
+  loadLive(); loadRankings(); loadMe();
   window.setInterval(loadLive, 5000);
   window.setInterval(loadRankings, 30000);
+  window.setInterval(loadMe, 30000);
 }());
