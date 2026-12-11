@@ -13,7 +13,7 @@
 <body><main class="frame">
 <header class="top">
  <div class="brand"><div class="logo">TKM<small>TRUE KILLING MACHINES</small></div><div class="game-title">HL2DM<span>MATCH SERVER</span></div></div>
- <div class="server-status"><i class="dot"></i><b>TKM | EXPERT DUEL MATCH SERVER</b><span class="slots">SERVER DATA · LIVE FEED NOT CONNECTED</span></div>
+ <div class="server-status"><i class="dot"></i><b>TKM | EXPERT DUEL MATCH SERVER</b><span class="slots" id="tkm-live-slots">LIVE · WAITING FOR SERVER</span></div>
 </header>
 <nav class="nav">
  <button class="active" data-tab="welcome">Welcome</button><button data-tab="rankings">Rankings</button><button data-tab="stats">My Stats</button><button data-tab="maps">Maps</button><button data-tab="players">Players</button><button data-tab="settings">Settings</button><button data-tab="commands">Commands</button><button data-tab="discord">Discord</button>
@@ -23,7 +23,7 @@
  <div class="hero-actions"><button id="join-button" class="action join" type="button">▶ &nbsp; JOIN GAME</button><button id="spectate-button" class="action spectate" type="button">◉ &nbsp; SPECTATE</button></div>
  <div class="grid-top">
   <section class="panel"><div class="panel-head"><span>Welcome to TKM</span><span class="muted">Season 2 · Competitive</span></div><div class="panel-body profile"><div><div class="welcome">Welcome, challenger.</div><div class="season">Your live player profile appears here when connected to the TKM stats feed.</div><div class="player">[TKM] Player</div><span class="rank">UNRANKED</span><div class="elo">— <small>ELO</small></div></div><div class="emblem">✦</div></div></section>
-  <section class="panel"><div class="panel-head"><span>Now Playing</span><span class="muted">LIVE DATA</span></div><div class="panel-body"><div class="player-list"><div class="player-row"><span>Player list provided by server feed</span><span class="pill">LIVE</span></div><div class="player-row"><span>Connect server query/API to show names</span><span class="pill">INFO</span></div><div class="player-row"><span>In-game scoreboard remains current</span><span class="pill you">TAB</span></div></div></div></section>
+  <section class="panel"><div class="panel-head"><span>Now Playing</span><span class="muted" id="tkm-live-status">CONNECTING</span></div><div class="panel-body"><div class="player-list" id="tkm-live-player-list"><div class="player-row">Waiting for game server feed…</div></div><div class="muted" id="tkm-live-updated"></div></div></section>
  </div>
  <div class="lower">
   <section class="panel"><div class="panel-head">Game Modes</div><div class="panel-body rows">
@@ -34,11 +34,11 @@
    <div class="mode-row"><strong>Match</strong><b>Run match</b><span>Competitive match settings and team controls.</span></div>
   </div></section>
   <section class="panel"><div class="panel-head">Server Info</div><div class="panel-body">
-   <div class="info-row"><span>Map</span><b>Current map via server feed</b></div><div class="info-row"><span>Mode</span><b>DM / TDM</b></div><div class="info-row"><span>Players</span><b>Live query required</b></div><div class="info-row"><span>Tickrate</span><b>Server configuration</b></div><div class="info-row"><span>Gravity</span><b>Server configuration</b></div><div class="info-row"><span>Server</span><b>Competitive · Ranked</b></div>
+   <div class="info-row"><span>Map</span><b id="tkm-server-map">—</b></div><div class="info-row"><span>Mode</span><b id="tkm-server-mode">—</b></div><div class="info-row"><span>Players</span><b id="tkm-server-count">—</b></div><div class="info-row"><span>Tickrate</span><b>Server configuration</b></div><div class="info-row"><span>Gravity</span><b>Server configuration</b></div><div class="info-row"><span>Server</span><b>Competitive · Ranked</b></div>
   </div></section>
  </div>
 </div>
-<section id="rankings" class="tab-panel"><div class="panel"><h2>Rankings & Leaderboard</h2><p class="muted">Your XMS/gameME ranking remains authoritative. This static website cannot read private server statistics directly; a read-only gameME/API endpoint is required before live ELO and leaderboard rows can be shown.</p><div class="data-note">Your live ranking system remains authoritative. The web dashboard needs a read-only data endpoint before it can display current ranks.</div></div></section>
+<section id="rankings" class="tab-panel"><div class="panel"><h2>Public Rankings</h2><div id="tkm-public-rankings" class="cmds"><div class="cmd">Waiting for ranking export from the game server.</div></div><h2 style="margin-top:18px">Competitive Rankings</h2><div id="tkm-competitive-rankings" class="cmds"><div class="cmd">Waiting for ranking export from the game server.</div></div><p id="tkm-ranking-updated" class="muted"></p><div class="data-note">Points and rank names are read from the existing TKM Ranking plugin. No scoring rules are changed.</div></div></section>
 <section id="stats" class="tab-panel"><div class="panel"><h2>My Statistics</h2><p class="muted">Personal ELO, kills, deaths, wins and match history can be shown here once the stats provider exposes a player-specific API endpoint.</p></div></section>
 <section id="maps" class="tab-panel"><div class="panel"><h2>Maps</h2><p class="muted">Use the XMS map list in-game for the live rotation. This page can be populated from the server mapcycle when a feed is connected.</p><div class="cmds"><div class="cmd"><span>List available maps</span><code>!maplist</code></div><div class="cmd"><span>Start map vote</span><code>!run</code></div></div></div></section>
 <section id="players" class="tab-panel"><div class="panel"><h2>Players Online</h2><p class="muted">Live names, player count and ranks require a server query/API feed. The in-game scoreboard is the accurate live list until that connection is added.</p></div></section>
@@ -140,4 +140,4 @@ function initTabs() {
 addEvent(byId('join-button'), 'click', function () { sendGameCommand('join'); });
 addEvent(byId('spectate-button'), 'click', function () { sendGameCommand('spectate'); });
 initTabs();
-</script></body></html>
+</script><script src="live-data.js"></script></body></html>
