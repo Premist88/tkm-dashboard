@@ -14,7 +14,7 @@ ConVar gSecret;
 ConVar gEnabled;
 char gPath[PLATFORM_MAX_PATH];
 Handle gTimer;
-bool gBusy;
+int gRequestsInFlight;
 
 public Plugin myinfo =
 {
@@ -148,7 +148,7 @@ void AppendPersonalPlayer(KeyValues kv, int client, char[] output, int maxlen)
 
 public Action Timer_Export(Handle timer)
 {
-    if (gBusy) return Plugin_Continue;
+    if (gRequestsInFlight > 0) return Plugin_Continue;
 
     // Retry lookups in case this exporter loads before the bridge plugin.
     if (gSecret == null) gSecret = FindConVar("sm_tkm_bridge_secret");
@@ -195,11 +195,11 @@ void SendSnapshot(const char[] route, const char[] snapshot, const char[] secret
     SteamWorks_SetHTTPRequestGetOrPostParameter(request, "snapshot", snapshot);
     SteamWorks_SetHTTPRequestNetworkActivityTimeout(request, 10);
     SteamWorks_SetHTTPCallbacks(request, OnExportComplete);
-    gBusy = true;
+    gRequestsInFlight++;
     if (!SteamWorks_SendHTTPRequest(request))
     {
         delete request;
-        gBusy = false;
+        gRequestsInFlight--;
     }
 }
 
@@ -208,12 +208,12 @@ public void OnExportComplete(Handle request, bool failure, bool successful, EHTT
     if (failure || !successful || status != k_EHTTPStatusCode200OK)
         LogError("TKM Ranking Dashboard Export: upload failed (HTTP %d).", view_as<int>(status));
     delete request;
-    gBusy = false;
+    if (gRequestsInFlight > 0) gRequestsInFlight--;
 }
 
 public Action Cmd_Status(int client, int args)
 {
     ReplyToCommand(client, "[TKM Ranking Export] Enabled: %s | Upload: %s",
-        gEnabled != null && gEnabled.BoolValue ? "yes" : "no", gBusy ? "in progress" : "idle");
+        gEnabled != null && gEnabled.BoolValue ? "yes" : "no", gRequestsInFlight > 0 ? "in progress" : "idle");
     return Plugin_Handled;
 }
