@@ -85,7 +85,9 @@ export default {
     // Authenticated game-server snapshots. Public GET routes expose only sanitized game data.
     if (url.pathname === "/api/live" && request.method === "POST") {
       if (!authorized(request, env)) return json({ error: "Unauthorized" }, 401);
-      const data = await readInput(request);
+      const body = await readInput(request);
+      let data = body;
+      if (body && typeof body.snapshot === "string") { try { data = JSON.parse(body.snapshot); } catch (_) { return json({ error: "Invalid snapshot JSON" }, 400); } }
       if (!data || !Array.isArray(data.players) || data.players.length > 128 ||
           typeof data.map !== "string" || typeof data.mode !== "string" ||
           !Number.isInteger(data.maxPlayers) || data.maxPlayers < 1 || data.maxPlayers > 128)
