@@ -81,7 +81,7 @@ public Action Timer_Publish(Handle timer)
         GetClientName(client, name, sizeof(name));
         EscapeJson(name, escaped, sizeof(escaped));
         char state[16];
-        strcopy(state, sizeof(state), GetClientTeam(client) <= 1 ? "spectating" : "playing");
+        // Match XMS spectator detection: DM players use team 0, so team-number checks mislabel them.\n        strcopy(state, sizeof(state), IsClientObserver(client) ? "spectating" : "playing");
         char entry[256];
         Format(entry, sizeof(entry), "%s{\"name\":\"%s\",\"team\":%d,\"state\":\"%s\"}",
             count > 0 ? "," : "", escaped, GetClientTeam(client), state);
