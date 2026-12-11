@@ -3,6 +3,7 @@ name: Build TKM SourcePawn exporters
 on:
   push:
     branches:
+      - main
       - live-rankings-feed-1.0
   pull_request:
     branches:
