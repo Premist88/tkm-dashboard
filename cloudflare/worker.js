@@ -29,7 +29,7 @@ async function readInput(request) {
 
 function authorized(request, env) {
   const supplied = request.headers.get("Authorization") || "";
-  return Boolean(env.SERVER_SECRET) && supplied === `Bearer \${env.SERVER_SECRET}`;
+  return Boolean(env.SERVER_SECRET) && supplied === `Bearer ${env.SERVER_SECRET}`;
 }
 
 function validToken(token) {
