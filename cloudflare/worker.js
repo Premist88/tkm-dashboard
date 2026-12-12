@@ -29,7 +29,7 @@ async function readInput(request) {
 
 function authorized(request, env) {
   const supplied = request.headers.get("Authorization") || "";
-  return Boolean(env.SERVER_SECRET) && supplied === \`Bearer \${env.SERVER_SECRET}\`;
+  return Boolean(env.SERVER_SECRET) && supplied === `Bearer \${env.SERVER_SECRET}`;
 }
 
 function validToken(token) {
@@ -37,7 +37,7 @@ function validToken(token) {
 }
 
 function validSteamId(id) {
-  return typeof id === "string" && /^\\d{15,20}$/.test(id);
+  return typeof id === "string" && /^\d{15,20}$/.test(id);
 }
 
 function parseJson(value) {
@@ -57,7 +57,7 @@ async function getSession(env, token) {
   if (row) return { token, steamid: row.steamid, updated: row.updated };
 
   // Read-only compatibility for sessions created before the D1 migration.
-  const legacy = await kvGet(env, \`player:\${token}\`);
+  const legacy = await kvGet(env, `player:\${token}`);
   const parsed = legacy ? parseJson(legacy) : null;
   if (parsed && validSteamId(parsed.steamid) && Number(parsed.updated) > Date.now() - 86400000) {
     return parsed;
@@ -125,7 +125,7 @@ export default {
 
         const lines = (result.results || [])
           .filter(item => validToken(item.token) && ["join", "spectate"].includes(item.command))
-          .map(item => \`\${item.token}|\${item.command}|\${item.id}\`);
+          .map(item => `\${item.token}|\${item.command}|\${item.id}`);
 
         return textResponse(lines.join("\\n"));
       }
@@ -312,7 +312,7 @@ export default {
         }
 
         // Read-only compatibility for a short-lived legacy KV stats record.
-        const legacy = await kvGet(env, \`private:stats:\${player.steamid}\`);
+        const legacy = await kvGet(env, `private:stats:\${player.steamid}`);
         const stats = legacy ? parseJson(legacy) : null;
         if (stats && Number(stats.updated) > now - 120000) {
           return json({ ok: true, available: true, stats });
